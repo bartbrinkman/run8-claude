@@ -24,6 +24,12 @@ It finishes with `REPORT.md`: every check with its result and evidence.
 - Switches: Points and Guard Rails: tapered switch points and flared guard and wing rails.
 - Heat Shimmer: heat over radiators and exhaust stacks once an engine runs.
 
+![A switch, without (top) and with (bottom) Ballast Blend](screenshots/ballast-blend.jpg)
+
+![Switch points and guard rails, without (top) and with (bottom) the mod](screenshots/points-guard-rails.jpg)
+
+![Ballast, without (top) and with (bottom) Ground Texture Occlusion](screenshots/ground-occlusion.jpg)
+
 **Interface**:
 
 - Claude UI Style: a dark restyle of the game's menus and windows.
@@ -32,6 +38,8 @@ It finishes with `REPORT.md`: every check with its result and evidence.
 **Controls**:
 
 - The TSC-X desk controller, used as the game's RailDriver.
+
+![The TSC-X window: the Levers and Functions tabs](screenshots/tscx.jpg)
 
 **Base**:
 
@@ -51,6 +59,7 @@ It finishes with `REPORT.md`: every check with its result and evidence.
 | `SPEC.md` | The rules, the choice of parts, the deliverables and the order of work |
 | `mods/` | One spec per part |
 | `validation.md` | How to test, the test sites, and when the build is done |
+| `screenshots/` | Pictures of an earlier build, for this README |
 | `data/` | Measured data: radiator and stack positions, roadbed tie outlines, the Sofia Sans fonts |
 
 Not affiliated with or supported by Run8 Studios.

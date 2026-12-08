@@ -17,7 +17,7 @@ then testing and validating it. Your build is done when it behaves as this spec 
   each thing you must find. Find each one by that description.
 - Write your own tests from the acceptance criteria. Validate in the running game, through the command port you build
   (`mods/01-command-api.md`).
-- No visual references are given on purpose. Each look is specified in numbers and rules. If the spec is unclear or
+- `screenshots/` is for the README's readers. Do not use it as a reference: no visual references are given on purpose. Each look is specified in numbers and rules. If the spec is unclear or
   seems to contradict the game, write the question down in your report, make the choice the spec points to most
   closely, and continue.
 
