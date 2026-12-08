@@ -54,4 +54,4 @@ It finishes with `REPORT.md`: every check with its result and evidence.
 | `validation.md` | How to test, the test sites, and when the build is done |
 | `data/` | Measured data: radiator and stack positions, roadbed tie outlines, UI layout edits, the Sofia Sans fonts |
 
-Run8 Studios did not make this mod and does not support it.
+Not affiliated with or supported by Run8 Studios.
