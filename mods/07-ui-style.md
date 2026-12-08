@@ -89,9 +89,53 @@ Let `name` be the file name.
 
    Raw replacements: in `AISavedTrainSelectionUI.xaml` `Width="553" Height="614" Canvas.Top="31"` → `Width="553"
    Height="574" Canvas.Top="31"`; in `TMUMenu.xaml` `Foreground="Orange"` → `Foreground="#FFE9E6DF"`.
-2. **Layout edits** from `data/ui-layout.txt` for this file (format in its header): find the start tag (parse tags
-   attribute by attribute: a `>` inside a quoted value ends no tag; skip tags inside `<!-- -->`), set each attribute
-   (replace its value, else add it before `>` or `/>`). Log `UI style: layout edit found nothing: <match>` when none.
+2. **Layout rules.** Tidy each window's and panel's layout so it reads on one rhythm. Apply these rules to the windows
+   and panels in the list below; read each one's XAML (from the game's resources), decide the edits, and apply them as
+   attribute changes on the start tags (parse tags attribute by attribute: a `>` inside a quoted value ends no tag; skip
+   tags inside `<!-- -->`; replace an attribute's value, else add it before `>` or `/>`). Units are the game's layout
+   units (its UI is laid out for 1920 × 1080). List every edit you make in `REPORT.md`, and log
+   `UI style: layout edit found nothing: <what>` when a target is missing.
+
+   **Scope**: `AITrainMenu`, `AITrafficOptionsControl`, `AISpawnPointsControl`, `AITrainTypesControl`,
+   `AIGeneratedOptionsControl`, `AISavedTrainsControl`, `AISavedTrainSelectionUI`, `AIConfirmCopyControl`,
+   `AIRVOptionsMenu`, `ClientAITrainMenu`, `NetworkMenu`, `LoadSaveMenu`, `IndustryConfigMenu`, `IndustryList`,
+   `TMUMenu`, `HumpControllerMenu`, `UserNotes`, `LocoRVOptionsMenu`, `CarRVOptionsMenu`, `TrainTaggerMenu`,
+   `CrewAvatarMenu`, `TrackBulletinMenu`, `RailDriverButtonMappingMenu`, `MOWMenu`, `SwitchListMenu`, `ExitMenu`,
+   `TruckMenu`, `RenumberUnitMenu`, `CouplerMenu`, `KeyboardMenu` (each `.xaml`).
+
+   a. **Sizes.** Buttons, toggle switches and the labels beside them: height 28. Text boxes, combo boxes and numeric
+      up-downs, and the labels beside them: height 31. A label that stands alone as a form row's name: height 34.
+      Images, lists and group boxes keep their own height unless rule d or e sets it.
+   b. **Rows.** A form's rows (a name label and its control) are 39 apart, top to top, starting at the form's first row.
+      A label and its control share one `Canvas.Top` and one height, so the text is centred on the control
+      (`VerticalContentAlignment` Center comes from the theme, step 5). Rows of plain buttons stacked as a column are
+      also 39 apart; a gap between two groups of them is 60.
+   c. **Columns.** Content starts at `Canvas.Left` 10 from its panel's edge. A form with names and fields: the names in
+      a column at left 10, width 180, right-aligned; the fields at left 195, width 234. Buttons side by side are of
+      equal width, 15 apart; a row of buttons that belongs to the right side ends at the content's right edge, the same
+      edge as the list or panel above it.
+   d. **Title rows of panels.** A panel's title label (its `MenuLabel`) spans the panel: left 10, width the panel's width
+      minus 20 (1294 in the 1314-wide AI panels); in a window whose title spans the whole width, left 0 and the
+      window's width. Buttons in a panel's title row (top < 20): top 6, height 28. The first list or group under that
+      row: top 48 (the 40 row and an 8 gap).
+   e. **Lists fill the space.** A list (ListView, ListBox, DataGrid) or the image beside it grows down to the bottom
+      of its panel's content, or to 8 above the row of buttons under it. Side-by-side lists and panes share a top and a
+      bottom. A description pane beside a list takes the list's top and height.
+   f. **Tab controls.** A window's main TabControl: no frame; a 1 px line at its top only (`BorderThickness`
+      `0,1,0,0`), or none (`0`) when its tabs sit straight on the title's rule.
+   g. **Margins.** A ScrollViewer or TextBox that holds a pane's text: `Margin` 0 (the text lines up with its
+      neighbors' edges).
+   h. **Figures.** A block of statistics (names and values, as the TMU's train stats): section heads left-aligned, bold,
+      over a 1 px rule (`BorderBrush` rule, `BorderThickness` `0,0,0,1`), as wide as the column they sit in; names
+      left-aligned in a column 90 wide; values right-aligned in a 60 wide column after it; all within the width of the
+      button column above them.
+   i. **Dialogs over a window** (a confirm box drawn on the window's canvas): the canvas `Background` `#B3101112`; the
+      box as tall as its text and buttons need; its buttons centred under the text, 15 apart.
+   j. **Weights.** `FontWeight` `Black` on buttons → `Bold`.
+   k. **Rows the game builds in code.** Where the game's code fills a canvas with rows of its own (FontSize 16, toggles
+      34 high: the AI's location rules and the locomotive road names), scale that canvas by the type scale:
+      `RenderTransform` `0.75,0,0,0.75,0,0`, so its rows match the panel's.
+
 3. **The title row.** Parse the XAML; find the element `Name="MenuLabel"` (the window's title Label). A *window* is any file
    not ending in `Control.xaml` or `SelectionUI.xaml`. Row height = 30 for a window; for a panel: the smallest
    `Canvas.Top` >= 20 among the label's siblings, clamped to 25..40 (40 if none). For each `Button` / `ToggleButton`
@@ -215,4 +259,7 @@ message, faster than a tick can follow, so the slip is in the template):
   is amber; the cab screens' XAML (open a cab with an MFD) keep the game's colors.
 - F3. Shortcuts in the Graphics and Views menus sit in one right-aligned column on the label's line.
 - F4. A message (any game action that shows one) is drawn as a dark slip with a colored dot on an ink ring.
-- F5. Style off: at the next start the game's own look, unchanged (no provider installed; the TSC-X window still opens).
+- F5. Layout: in the Load/Save, AI Trains (each panel), Industry List, TMU and Network windows, read back from the live
+  tree: form rows 39 apart, each label sharing its control's top and height; lists reaching the content's bottom or
+  8 above the buttons under them; `REPORT.md` lists every layout edit.
+- F6. Style off: at the next start the game's own look, unchanged (no provider installed; the TSC-X window still opens).

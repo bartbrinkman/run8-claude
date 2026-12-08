@@ -26,10 +26,6 @@ values `vc vh u0 u1`. The texture's image is 8 bands of equal height stacked fro
 band units, the tie spans v from `vc - vh` to `vc + vh` (v measured within the band, from its bottom); across, u from `u0`
 to `u1` (fractions of the width). Used by 03's height maps.
 
-## ui-layout.txt
-
-Layout edits for Claude UI Style (07), format in the file's header.
-
 ## fonts/
 
 Sofia Sans and Sofia Sans Condensed static weights (`.ttf`), by the Sofia Sans Project Authors, SIL Open Font License 1.1

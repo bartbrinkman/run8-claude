@@ -39,7 +39,7 @@ then testing and validating it. Your build is done when it behaves as this spec 
 | Path | What |
 |---|---|
 | `validation.md` | How to test and validate, the test sites, and the definition of done |
-| `data/` | Measured data you use as is (format in `data/README.md`): locomotive heat sources, tie outlines, UI layout edits, fonts |
+| `data/` | Measured data you use as is (format in `data/README.md`): locomotive heat sources, tie outlines, fonts |
 
 Use the data in `data/` as given. Do not measure it again.
 
@@ -59,7 +59,7 @@ chosen:
 - The **Claude** menu holds only the chosen items, in the order of the menu table in 00. With neither a Graphics part nor the UI
   style chosen, there is no Claude menu.
 - Leave out the settings, commands, shaders and data of the parts not chosen: `heat.txt` only with Heat Shimmer,
-  `ties.txt` only with Ground Texture Occlusion, `ui-layout.txt` and the fonts only with Interface.
+  `ties.txt` only with Ground Texture Occlusion, the fonts only with Interface.
 - Switches: Ballast Blend draws through Ground Texture Occlusion's bed shader (04): choosing it includes Ground
   Texture Occlusion. Tell the user so when they choose Ballast Blend without it.
 - The TSC-X without Interface: its window's XAML is served by the pass-through provider described in 09.
@@ -73,7 +73,7 @@ Into `build/` in this folder:
 2. `build.cmd`: builds both. MSVC x64 for the proxy; the .NET Framework's own `csc.exe`
    (`%WINDIR%\Microsoft.NET\Framework64\v4.0.30319\csc.exe`) for the library, which references the game's own
    `SharpDX*.dll` and `Noesis.GUI.dll` from the install (`RUN8_DIR`, else `C:\Run8Studios\Run8 Train Simulator V3`).
-   The shader sources, `heat.txt`, `ties.txt`, the UI layout edits and the fonts are embedded in `R8Hook.dll` as resources:
+   The shader sources, `heat.txt`, `ties.txt` and the fonts are embedded in `R8Hook.dll` as resources:
    installing the mod is copying `dxgi.dll` and `R8Hook.dll` (and optionally `R8Hook.ini`) beside the game's exe.
 3. `tests/`: your test harness and tests, driven through the command port.
 4. `REPORT.md`: what you built, every acceptance check with PASS or FAIL and its evidence (log lines, command answers,
