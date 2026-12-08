@@ -1,8 +1,7 @@
 # run8-claude
 
-Claude is a graphics, interface and controls mod for Run8 Train Simulator V3 (version 3.6). This repository holds its
-spec, with no code. Claude Code builds the mod from it, writes its own tests and validates each part in the running
-game.
+A spec for a graphics, interface and controls mod for Run8 Train Simulator V3 (version 3.6). There is no code here:
+Claude Code reads the spec, builds the mod, writes its own tests and validates each part in the running game.
 
 ## Start
 
@@ -15,9 +14,9 @@ Clone https://github.com/bartbrinkman/run8-claude and build the mod in its SPEC.
 Claude first asks which parts to build. It then builds and tests them one at a time, and asks before it starts Run8.
 It finishes with `REPORT.md`: every check with its result and evidence.
 
-## The mod
+## What the spec describes
 
-**Graphics**, each on or off in Options > Graphics > Claude:
+**Graphics**, each on or off in the mod's menu, Options > Graphics > Claude:
 
 - Supersampling: renders at 2x, 3x or 4x and averages down.
 - Ground Texture Occlusion: depth and self-occlusion on ballast, roads and terrain.
