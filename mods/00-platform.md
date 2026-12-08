@@ -107,7 +107,7 @@ In the game's folder. One `key=value` per line. Read again whenever needed (no c
 - Its **Graphics** menu has a `MenuItem` named `UseVignette` (the "Vignette" item). Create a new `MenuItem` of the same
   type with Header `Claude` and insert it in the same parent's `Items` right after `UseVignette`. Log
   `Claude in Options > Graphics`.
-- Its children, always in this order:
+- Its children, always in this order (only the parts built; see SPEC.md, Choose what to build):
 
   | Item | Kind |
   |---|---|

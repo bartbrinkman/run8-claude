@@ -31,10 +31,10 @@ place the camera relative to it.
 
 ## Order
 
-1. Platform: the loader logs, `Start` returns 0, `ping` answers, the Claude menu appears with its six items in
+1. Platform: the loader logs, `Start` returns 0, `ping` answers, the Claude menu appears with the chosen parts' items in
    order, a click writes the setting.
-2. Each part's acceptance list (A in 02, B in 03, C in 04, D in 05, E in 06, F in 07, G in 08, H in 09).
-3. All parts on together at Barstow yard: one minute of free flight along the yard; no error in the log; report the fps
+2. Each chosen part's acceptance list (A in 02, B in 03, C in 04, D in 05, E in 06, F in 07, G in 08, H in 09).
+3. All chosen parts on together at Barstow yard: one minute of free flight along the yard; no error in the log; report the fps
    with all on and with all off.
 4. Every part off, then on: the game's own image comes back when all are off (a shot with all off equals a shot of the
    game without the mod's DLLs, except for the UI style, which needs a restart).

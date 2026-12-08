@@ -21,22 +21,47 @@ then testing and validating it. Your build is done when it behaves as this spec 
 
 ## What is given
 
+| Group | Path | What |
+|---|---|---|
+| **Base** (always built) | `mods/00-platform.md` | The loader, the managed hook, threads, settings, the log, the menu, and the rules every part follows |
+| | `mods/01-command-api.md` | The command port: the test interface, and an optional user feature |
+| **Graphics** | `mods/02-supersampling.md` | Supersampling |
+| | `mods/03-ground-occlusion.md` | Ground Texture Occlusion: ballast and road relief, the terrain's smooth blend and relief |
+| | `mods/04-ballast-blend.md` | Switches: Ballast Blend |
+| | `mods/05-points-guard-rails.md` | Switches: Points and Guard Rails |
+| | `mods/06-heat-shimmer.md` | Heat Shimmer |
+| **Interface** | `mods/07-ui-style.md` | Claude UI Style |
+| | `mods/08-menus.md` | The Views menu and the items added to the game's own menus |
+| **Controls** | `mods/09-tscx.md` | The TSC-X controller as the game's RailDriver |
+
 | Path | What |
 |---|---|
-| `mods/00-platform.md` | The loader, the managed hook, threads, settings, the log, the menu, and the rules every part follows |
-| `mods/01-command-api.md` | The command port: the test interface, and an optional user feature |
-| `mods/02-supersampling.md` | Supersampling |
-| `mods/03-ground-occlusion.md` | Ground Texture Occlusion: ballast and road relief, the terrain's smooth blend and relief |
-| `mods/04-ballast-blend.md` | Switches: Ballast Blend |
-| `mods/05-points-guard-rails.md` | Switches: Points and Guard Rails |
-| `mods/06-heat-shimmer.md` | Heat Shimmer |
-| `mods/07-ui-style.md` | Claude UI Style |
-| `mods/08-menus.md` | The Views menu and the items added to the game's own menus |
-| `mods/09-tscx.md` | The TSC-X controller as the game's RailDriver |
 | `validation.md` | How to test and validate, the test sites, and the definition of done |
 | `data/` | Measured data you use as is (format in `data/README.md`): locomotive heat sources, tie outlines, UI layout edits, fonts |
 
 Use the data in `data/` as given. Do not measure it again.
+
+## Choose what to build
+
+Before you start, ask the user which parts to build. Offer the three groups, each on or off, and inside **Graphics**
+each of its five parts on or off:
+
+- **Graphics**: Supersampling; Ground Texture Occlusion; Switches: Ballast Blend; Switches: Points and Guard Rails;
+  Heat Shimmer.
+- **Interface**: Claude UI Style; the Views menu and the menu items (07 and 08 go together).
+- **Controls**: the TSC-X as the game's RailDriver.
+
+Everything is on unless the user turns it off. The Base is always built. Then build, test and report only what was
+chosen:
+
+- The **Claude** menu holds only the chosen items, in the order of the menu table in 00. With neither a Graphics part nor the UI
+  style chosen, there is no Claude menu.
+- Leave out the settings, commands, shaders and data of the parts not chosen: `heat.txt` only with Heat Shimmer,
+  `ties.txt` only with Ground Texture Occlusion, `ui-layout.txt` and the fonts only with Interface.
+- Switches: Ballast Blend draws through Ground Texture Occlusion's bed shader (04): choosing it includes Ground
+  Texture Occlusion. Tell the user so when they choose Ballast Blend without it.
+- The TSC-X without Interface: its window's XAML is served by the pass-through provider described in 09.
+- `REPORT.md` names the parts chosen; the acceptance checks of the others are not run.
 
 ## What to deliver
 
@@ -57,8 +82,8 @@ Into `build/` in this folder:
 1. The platform: the loader, the hook's start, the log, the settings file, the game-thread call, the tick loop, the
    **Claude** menu (`00-platform.md`).
 2. The command port, enough to test with (`01-command-api.md`, tier 1).
-3. The mods, in this order: Supersampling, Ground Texture Occlusion, Switches: Ballast Blend, Switches: Points and
-   Guard Rails, Heat Shimmer, Claude UI Style, the menus, the TSC-X.
+3. The chosen parts, in this order: Supersampling, Ground Texture Occlusion, Switches: Ballast Blend, Switches: Points
+   and Guard Rails, Heat Shimmer, Claude UI Style, the menus, the TSC-X.
 4. The rest of the command port (tier 2).
 5. Validation in the running game (`validation.md`), the report.
 
