@@ -59,7 +59,7 @@ It finishes with `REPORT.md`: every check with its result and evidence.
 | `SPEC.md` | The rules, the choice of parts, the deliverables and the order of work |
 | `mods/` | One spec per part |
 | `validation.md` | How to test, the test sites, and when the build is done |
-| `screenshots/` | Pictures of an earlier build, for this README |
+| `screenshots/` | Pictures of the mod in the game, for this README |
 | `data/` | Measured data: radiator and stack positions, roadbed tie outlines, the Sofia Sans fonts |
 
 Not affiliated with or supported by Run8 Studios.
