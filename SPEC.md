@@ -1,4 +1,4 @@
-# Claude
+# Claude, a mod for Run8 Train Simulator V3: build spec
 
 You are building a mod for **Run8 Train Simulator V3, version 3.6** (tested build 3.6.9585.24252) from this spec alone,
 then testing and validating it. Your build is done when it behaves as this spec says, and when the checks in `validation.md` pass in the running game.
