@@ -14,7 +14,3 @@ Clone https://github.com/bartbrinkman/run8-claude and build the mod in its SPEC.
 - Run8 Train Simulator V3 3.6
 - Visual Studio 2022 with C++
 - [Claude Code](https://claude.com/claude-code)
-
-## License
-
-MIT. Sofia Sans fonts: SIL Open Font License 1.1.

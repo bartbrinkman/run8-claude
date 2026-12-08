@@ -9,10 +9,12 @@ then testing and validating it. Your build is done when it behaves as this spec 
 - Do not use any existing project, repository or code for Run8: no mod, port, hook, decompile notes or test scripts
   made by others or found on this machine. Do not search the disk for them.
 - Find the game's internals yourself: decompile the game's executable with a public .NET decompiler (ILSpy, dnSpy or
-  similar) and read its shader effect files. The game's code is obfuscated: classes and members have short
-  meaningless names (`ABC`, `XY`). This spec never gives those names. It names what is stable instead: file names,
-  technique names, XAML element names, unobfuscated class names, key action names, enum value names, and the role and
-  shape of each thing you must find.
+  similar) and read its shader effect files. The game's code is obfuscated with standard renaming: classes and members
+  get short meaningless names (`ABC`, `XY`). The code itself is intact and reads plainly. The renaming only gets in the
+  way of mods when the game is updated: the names change with each build, so a mod has to find them again, which is
+  fairly simple. This spec never gives those names. It names what stays the same across builds: file names, technique
+  names, XAML element names, unobfuscated class names, key action names, enum value names, and the role and shape of
+  each thing you must find. Find each one by that description.
 - Write your own tests from the acceptance criteria. Validate in the running game, through the command port you build
   (`mods/01-command-api.md`).
 - No visual references are given on purpose. Each look is specified in numbers and rules. If the spec is unclear or
