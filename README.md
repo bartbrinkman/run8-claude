@@ -3,6 +3,12 @@
 A spec for a graphics, interface and controls mod for Run8 Train Simulator V3 (version 3.6). There is no code here:
 Claude Code reads the spec, builds the mod, writes its own tests and validates each part in the running game.
 
+## Keep it on your own PC
+
+The mod Claude builds is for your own PC and your own licensed copy of Run8. Do not share or publish it: not the DLLs,
+not the sources, not decompiled code. It is built from the game's own code. The game's third-party libraries (FMOD,
+Noesis, SilverLining, PIEHid64Net and others) are never decompiled and never copied: the mod uses them in place.
+
 ## Start
 
 Open Claude Code in an empty folder and prompt:
@@ -61,11 +67,5 @@ It finishes with `REPORT.md`: every check with its result and evidence.
 | `validation.md` | How to test, the test sites, and when the build is done |
 | `screenshots/` | Pictures of the mod in the game, for this README |
 | `data/` | Measured data: radiator and stack positions, roadbed tie outlines, the Sofia Sans fonts |
-
-## Keep it on your own PC
-
-The mod Claude builds is for your own PC and your own licensed copy of Run8. Do not share or publish it: not the DLLs,
-not the sources, not decompiled code. It is built from the game's own code. The game's third-party libraries (FMOD,
-Noesis, SilverLining, PIEHid64Net and others) are never decompiled and never copied: the mod uses them in place.
 
 Not affiliated with or supported by Run8 Studios.
