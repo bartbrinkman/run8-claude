@@ -37,7 +37,7 @@ It finishes with `REPORT.md`: every check with its result and evidence.
 
 **Controls**:
 
-- The TSC-X desk controller, used as the game's RailDriver.
+- The TSC-X desk controller, through the game's own cab control interface.
 
 ![The TSC-X window: the Levers and Functions tabs](screenshots/tscx.jpg)
 
@@ -61,5 +61,11 @@ It finishes with `REPORT.md`: every check with its result and evidence.
 | `validation.md` | How to test, the test sites, and when the build is done |
 | `screenshots/` | Pictures of the mod in the game, for this README |
 | `data/` | Measured data: radiator and stack positions, roadbed tie outlines, the Sofia Sans fonts |
+
+## Keep it on your own PC
+
+The mod Claude builds is for your own PC and your own licensed copy of Run8. Do not share or publish it: not the DLLs,
+not the sources, not decompiled code. It is built from the game's own code. The game's third-party libraries (FMOD,
+Noesis, SilverLining, PIEHid64Net and others) are never decompiled and never copied: the mod uses them in place.
 
 Not affiliated with or supported by Run8 Studios.

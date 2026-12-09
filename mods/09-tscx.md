@@ -1,14 +1,15 @@
-# 09 The TSC-X as the game's RailDriver
+# 09 The TSC-X desk controller
 
-The TSC-X is a desk controller (USB HID, vendor `0x5739`, product `0x0004`) with levers and buttons. Run8 supports the
-PI Engineering RailDriver (product 210) through the `PIEHid64Net` library. The mod makes a RailDriver device of its own,
-fed from the TSC-X, and sends the TSC-X's buttons as the game's own cab control device messages.
+The TSC-X is a desk controller (USB HID, vendor `0x5739`, product `0x0004`) with levers and buttons. The mod reads it and
+sends its levers and buttons to the game's own cab control interface: the UDP messages the game takes from home-built
+cab controls. The mod does not touch the game's RailDriver support or the `PIEHid64Net` library: a real RailDriver keeps
+working beside it.
 
 ## Menu
 
 In the game's **Controls** menu (the menu bar's item whose Header, trimmed, is `Controls`), a submenu `TSC-X` with:
 - `Use TSC-X`: checkable, `StaysOpenOnClick`, checked when the setting `tscx=1`; off by default. Click: write the setting;
-  off: stop standing in (below).
+  off: stop sending (below).
 - `Configure...`: not checkable, closes the menu, opens the TSC-X window.
 
 ## Reading the TSC-X
@@ -29,26 +30,23 @@ opened (<win32 error>)`, `TSC-X: <n> levers`, `the TSC-X was unplugged`, `error:
   `clamp(round((v - min) × 255 / (max - min)), 0, 255)` (0 when max <= min). Buttons: `HidP_GetUsages` on the Button page
   (9): the set pressed (1-based usages). Then handle the input (below).
 
-## Standing in as the RailDriver
+## Sending to the game
 
-Each tick on the game's thread, with Use TSC-X on and axes known:
+**The cab control device**: the game's `RunEight.CabControlDevice_UDP`, held in a static slot of the game's cab input
+class and polled each frame. Each tick on the game's thread, with Use TSC-X on: if the slot holds a device that is usable
+(`OkForUse`): the player's own: send to its port (the game's options' UDP port) - or to 18890 if it is yours. Otherwise
+create your own `CabControlDevice_UDP(<the game's logger>, 18890)` once, put it in the slot, and send to 18890. Log
+`TSC-X: the game's cab control device on port 18890`.
 
-- The game's RailDriver reader object (a static of its input manager) holds the PIEDevice it polls each frame. If it
-  holds a device that is not yours: a real RailDriver; leave the game alone.
-- When the reader object is new (the game makes a new one when its own "Use RailDriver" option runs): create your
-  PIEDevice once with its public constructor, arguments `("R8Hook TSC-X", 0x5F3, 210, 1, 4, 12, 15, 0, "R8Hook",
-  "TSC-X as RailDriver")` (read the constructor: 15 is the input report length: report ID + 14 bytes); replace its
-  `readRing` with a new `RngBuf2n.RngBuf2(128, 15)`; set `connected = true`. `PIEDevice.ReadData` then returns the ring's
-  next report. Put it in the reader's device field, set the reader's `okForUse` true, and the game's options flag
-  "Use RailDriver" true. Log `TSC-X stands in as the RailDriver`.
-- Refresh the state the reader thread uses: each lever's axis and invert; the game's RailDriver **calibration** (a static
-  object with byte values: throttle idle and full, dynamic brake start and full, reverser forward and reverse, train
-  brake release and emergency, independent release and full, front headlight two points, rear headlight two points, bail);
-  each button's functions; whether the window is open; the cab control device (below).
-- Send a report.
+**A message**: a UDP datagram to `127.0.0.1:<port>` of 5 bytes `0xE0, type >> 8, type & 0xFF, value, XOR of the first
+four`, where type is the value of that name in the game's enum `RunEight.UDP_IO_MessageType`. Messages are sent from
+the reader thread as the input changes; the game reads them on its next frame.
 
-**Off** (Use TSC-X unchecked): take your device out of the reader (null) and set `okForUse` false; if your own cab
-control device is in the game's slot, take it out and call its `Shutdown()`.
+Send only while Use TSC-X is on, the axes are known and the TSC-X window is closed (the game keeps the levers where they
+were). When sending starts (Use TSC-X turned on, the TSC-X found again, the window closed), send every lever once.
+
+**Off** (Use TSC-X unchecked): send nothing more; if your own cab control device is in the game's slot, take it out and
+call its `Shutdown()`.
 
 ## Levers
 
@@ -61,22 +59,23 @@ control device is in the game's slot, take it out and call its `Shutdown()`.
 | Independent brake | `tscx.indep` | axis named `Z`, inverted |
 
 A setting `n` is axis index n, `n!` the same inverted, `none` no axis. With no setting the default applies (the TSC-X's
-levers rest at their low end, the game's release and idle are high: hence inverted). Inverted value = 255 - value.
+levers read highest at their low, resting end, and the messages take 0 as idle and release: hence inverted). Inverted
+value = 255 - value.
 
-## The report (bytes 1 to 7 of 15; byte 0 the report ID 0)
+## The lever messages
 
-With c the calibration and each lever's value v (0..255, -1 when it has no axis):
-- byte 1 reverser: lever `reverse + (forward - reverse) × v / 255`; without a lever, from the reverser buttons' position
-  (-1, 0, 1): reverse, the midpoint, forward.
-- byte 3 train brake: `release + (emergency - release) × v / 255`, release without a lever.
-- byte 4 independent: `release + (full - release) × v / 255`, release without a lever.
-- byte 2 throttle and dynamic brake share the RailDriver's one lever: t = throttle / 255, d = dynamic / 255: if t > 0.05:
-  `idle + (full - idle) × t`; else if d > 0.05: `dynStart + (dynFull - dynStart) × d`; else idle.
-- byte 5 bail: the calibration's bail value while the bail button is held, else 0.
-- byte 6 / 7 front / rear headlight: `point1 + (point2 - point1) × position / 2` for the switch's position 0..2.
-- Bytes rounded and clamped to 0..255. Before putting the report, clear the ring if not empty (the game reads the latest).
-- Sent at every input change (at most every 15 ms) and every tick. Not sent while the TSC-X window is open (the game
-  keeps the levers where they were).
+With each lever's value v (0..255; a lever without an axis sends nothing):
+
+| Lever | Message | Value |
+|---|---|---|
+| Reverser | `ReverserLever` | 0 reverse when v < 85, 255 forward when v > 170, else 127 neutral |
+| Throttle | `ThrottleLever` | the notch `min(8, v × 9 / 256)` (integer division): 0 idle to 8 |
+| Dynamic brake | `DynBrakeLever` | v (0 off, 255 full) |
+| Train brake | `TrainBrakeLever` | v (0 release, 255 emergency) |
+| Independent brake | `IndyBrakeLever` | v (0 release, 255 full) |
+
+Send a lever's message when its value changes, at most every 15 ms per lever (the last value is sent when the 15 ms
+pass).
 
 ## Functions (buttons)
 
@@ -86,13 +85,13 @@ Each function has a button (`tscx.fn.<message>=<n>` or `none`); defaults: Alerte
 | Group / Function | Message | Kind |
 |---|---|---|
 | **Cab** | | |
-| Reverser forward / back | `rd:revf` / `rd:revb` | push: steps the reverser position up / down within -1..1 |
+| Reverser forward / back | `tscx:revf` / `tscx:revb` | push: steps the reverser position up / down within -1..1 and sends `ReverserLever` (0, 127, 255); only when the reverser has no lever |
 | Alerter, Horn, Bell, Sander | `Alerter`, `Horn`, `Bell`, `Sand` | push |
-| Independent bail | `rd:bail` | push (byte 5) |
+| Independent bail | `IndyBail` | push |
 | Distance counter | `DistanceCounter` | 3 |
 | Parking brake set / release | `ParkingBrakeSet` / `ParkingBrakeRelease` | push |
 | **Lights and wipers** | | |
-| Front / Rear headlight | `rd:front` / `rd:rear` | 3 (bytes 6 / 7) |
+| Front / Rear headlight | `Headlight_Front` / `Headlight_Rear` | 3 |
 | MU headlight switch | `Headlight_MU` | 5 |
 | Class lights, Wipers | `ClassLightSwitch`, `WiperSwitch` | 4 |
 | Cab light, Step light, Gauge light | `LightSwitch_Cab`, `LightSwitch_Step`, `LightSwitch_Gauge` | 1 |
@@ -111,15 +110,8 @@ Each function has a button (`tscx.fn.<message>=<n>` or `none`); defaults: Alerte
 | Slow speed | `SlowSpeedSwitch` | 1 |
 | Slow speed up / down | `SlowSpeedIncrement` / `SlowSpeedDecrement` | push |
 
-On each change of the pressed set (and only while standing in and the window is closed), for each button that went down
-or up, for each of its functions: the `rd:` ones change the report; the others are sent as the game's cab control device
-message: a UDP datagram to `127.0.0.1:<port>` of 5 bytes `0xE0, type >> 8, type & 0xFF, value, XOR of the first four`,
-where type is the value of that name in the game's enum `RunEight.UDP_IO_MessageType`.
-
-**The cab control device**: the game's `RunEight.CabControlDevice_UDP`, held in a static slot of the game's cab input
-class and polled each frame. If the slot holds a device that is usable (`OkForUse`): the player's own: send to its port
-(the game's options' UDP port) - or to 18890 if it is yours. Otherwise create your own `CabControlDevice_UDP(<the game's
-logger>, 18890)` once, put it in the slot, and send to 18890. Log `TSC-X: the game's cab control device on port 18890`.
+On each change of the pressed set (and only while sending, above), for each button that went down or up, for each of its
+functions: the `tscx:` ones as their row says; the others are sent as a message of that name with the value of its kind.
 
 ## The TSC-X window
 
@@ -139,8 +131,8 @@ Layout (a 640 × 540 Canvas in a `Viewbox Stretch="Fill"`, background `{StaticRe
   other's text `#FF9C9A94`, no underline.
 - **Levers** page (at y 148): per lever i (row y = 36 i): its name at (20, y + 5) 190 wide; a ComboBox at (215, y) 170 × 28
   with `None` then the axes' names; a CheckBox `Invert` at (398, y + 5); a ProgressBar 0..255 at (480, y + 8) 140 × 12
-  showing the lever's value live (inverted when inverted). Under the five rows, size 13, `#FF9C9A94`: `The levers follow the
-  game's RailDriver calibration: Controls > RailDriver > Calibrate.`
+  showing the lever's value live (inverted when inverted). Under the five rows, size 13, `#FF9C9A94`: `Throttle: 9 equal bands,
+  idle to notch 8. Reverser: low third reverse, middle neutral, high third forward.`
 - **Functions** page (a ScrollViewer at (20, 140) 600 × 312): per group, its name size 17 bold (margin top 4 for the
   first, 22 after) over a 1 px rule; per function a row (left margin 14): its name 290 wide, size 15, then a ComboBox
   170 × 28: `None`, `Button 1` .. `Button 32`.
@@ -156,11 +148,12 @@ function's button. The axes' lists are rebuilt when the axis count changes. Chan
 Without a TSC-X at hand, test with the device simulated: feed reports into your reader's handler from a test.
 
 - H1. The Controls menu has `TSC-X ▸ Use TSC-X, Configure...`; `Use TSC-X` off by default.
-- H2. With a TSC-X (real or simulated) and Use TSC-X on: the game's RailDriver reader holds your device; the throttle
-  lever at its low end (inverted default) gives idle; at its high end the game's throttle reaches notch 8 under the game's
-  calibration; the train brake lever moves the game's train brake from release to emergency.
+- H2. With a TSC-X (real or simulated) and Use TSC-X on: the throttle lever at its low end (inverted default) gives
+  idle; at its high end the game's throttle reaches notch 8; the train brake lever moves the game's train brake from
+  release to emergency; the reverser lever, when given an axis, sets reverse, neutral and forward.
 - H3. Horn on button 2: held, the game's horn sounds (the game's horn state on); released, off.
-- H4. A real RailDriver present: the mod leaves it alone.
+- H4. The mod leaves the game's RailDriver alone: with Use TSC-X on, the game's RailDriver reader and its "Use RailDriver"
+  option are as the game set them.
 - H5. The window: both tabs switch pages; changing a lever's input writes `tscx.<lever>=...`; the bars move with the
   levers; while open, the levers do nothing in the game.
-- H6. Use TSC-X off: the game's keyboard control back, your cab control device shut down.
+- H6. Use TSC-X off: no more messages; your cab control device shut down; the keyboard controls the train as before.

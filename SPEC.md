@@ -15,6 +15,15 @@ then testing and validating it. Your build is done when it behaves as this spec 
   fairly simple. This spec never gives those names. It names what stays the same across builds: file names, technique
   names, XAML element names, unobfuscated class names, key action names, enum value names, and the role and shape of
   each thing you must find. Find each one by that description.
+- Decompile only Run8 Studios' own files: the game's executable and its own assemblies (`RunEight.UI.dll`,
+  `DispatcherComms.dll`). Do not decompile, disassemble, patch or extract the third-party libraries installed with the
+  game, whatever their license: FMOD (`Audio\fmod64.dll`, `Audio\fmodstudio64.dll`), Noesis (`Noesis*.dll`),
+  SilverLining (`SilverLining*.dll`), PI Engineering's `PIEHid64Net.dll`, SharpDX, log4net, Xceed. Use them only through
+  their public API, their public documentation and, for open-source ones (SharpDX, log4net), their published source.
+  The mod does not use FMOD, SilverLining or `PIEHid64Net` at all, and it does not copy or redistribute any of these
+  libraries: the build references them in place in the install.
+- The build is for the user's own PC and their own licensed copy of the game. It is built from knowledge of the game's
+  code, so do not package, publish or share it: not the DLLs, not `src/`, not decompiled code. Say this in `REPORT.md`.
 - Write your own tests from the acceptance criteria. Validate in the running game, through the command port you build
   (`mods/01-command-api.md`).
 - `screenshots/` is for the README's readers. Do not use it as a reference: no visual references are given on purpose. Each look is specified in numbers and rules. If the spec is unclear or
@@ -34,7 +43,7 @@ then testing and validating it. Your build is done when it behaves as this spec 
 | | `mods/06-heat-shimmer.md` | Heat Shimmer |
 | **Interface** | `mods/07-ui-style.md` | Claude UI Style |
 | | `mods/08-menus.md` | The Views menu and the items added to the game's own menus |
-| **Controls** | `mods/09-tscx.md` | The TSC-X controller as the game's RailDriver |
+| **Controls** | `mods/09-tscx.md` | The TSC-X desk controller |
 
 | Path | What |
 |---|---|
@@ -51,7 +60,7 @@ each of its five parts on or off:
 - **Graphics**: Supersampling; Ground Texture Occlusion; Switches: Ballast Blend; Switches: Points and Guard Rails;
   Heat Shimmer.
 - **Interface**: Claude UI Style; the Views menu and the menu items (07 and 08 go together).
-- **Controls**: the TSC-X as the game's RailDriver.
+- **Controls**: the TSC-X desk controller.
 
 Everything is on unless the user turns it off. The Base is always built. Then build, test and report only what was
 chosen:
